@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison IG • Atelier & Shop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- หน้าเข้าสู่ระบบ -->
+  <section id="loginView" class="login-wrapper hidden">
+    <div class="login-panel">
+      <div class="login-box">
+        <div class="brand-logo">MAISON IG</div>
+        <div class="brand-sub">Sign in to your account</div>
+
+        <form id="loginForm">
+          <input type="text" id="usernameInput" class="input-field" placeholder="ชื่อผู้ใช้ Instagram หรืออีเมล" required />
+          <input type="password" id="passwordInput" class="input-field" placeholder="รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)" required />
+          <button type="submit" class="btn-primary">เข้าสู่ระบบ</button>
+          <button id="backToShopBtn" type="button" class="btn-outline" style="width:100%;margin-top:10px;">
+            กลับไปหน้าเมนูของ
+          </button>
+          <div id="loginError" class="error-msg"></div>
+        </form>
+      </div>
+      <div class="helper-box">
+        โหมดจำลอง: กรอกชื่อผู้ใช้และรหัสผ่านใดก็ได้ (4 ตัวอักษรขึ้นไป)
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนหลักของเว็บไซต์ -->
+  <section id="appView">
+    <header id="siteHeader" class="site-header transparent">
+      <div class="header-top">
+        <div class="header-top-left">
+          <div class="search-inline" onclick="switchPage('shopPage'); setTimeout(()=>document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'}), 100);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Search</span>
+          </div>
+        </div>
+
+        <div class="header-brand" onclick="switchPage('shopPage')">
+          <span class="brand-main">MAISON IG</span>
+          <span class="brand-sub-text">PARIS</span>
+        </div>
+
+        <div class="header-top-right">
+          <span id="currentUserLabel" class="user-pill hidden"></span>
+          <button id="openLoginBtn" type="button" class="icon-btn" title="Account">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+          <button id="logoutBtn" type="button" class="icon-link hidden">LOGOUT</button>
+          <button type="button" class="icon-btn bag-btn" onclick="switchPage('summaryPage')" title="Bag">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span id="bagCount" class="bag-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <button class="nav-btn active" data-page="shopPage" type="button">เมนูของ</button>
+        <button class="nav-btn" data-page="summaryPage" type="button">สรุปสินค้า & ขนส่ง</button>
+        <button class="nav-btn" data-page="qrPage" type="button">คิวอาร์โค้ด</button>
+        <button class="nav-btn" data-page="monthlyPage" type="button">สรุปรายเดือน</button>
+        <button class="nav-btn" data-page="chatPage" type="button">คุยกับร้านค้า</button>
+      </nav>
+    </header>
+
+    <!-- หน้าเมนูของ -->
+    <section id="shopPage">
+      <div class="hero-banner">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h1>The silver rider savors the moment</h1>
+          <button type="button" class="hero-link" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'})">
+            DISCOVER OUR COLLECTION
+          </button>
+        </div>
+      </div>
+
+      <div id="catalogSection" class="section-intro">
+        <h2>Discover the world of Maison IG</h2>
+        <p>เมนูสินค้าคัดพิเศษสำหรับสั่งซื้อผ่าน Instagram</p>
+      </div>
+
+      <main class="page-container">
+        <div class="shop-layout">
+          <div id="productsGrid" class="products-grid"></div>
+
+          <aside class="cart-box">
+            <h3>Your Selection</h3>
+            <div id="cartItems" style="color:var(--muted);font-size:13px;">ยังไม่มีสินค้าในตะกร้า</div>
+            <div class="total-row">
+              <span>ยอดรวมสินค้า</span>
+              <span id="cartTotal">฿0</span>
+            </div>
+            <input type="text" id="customerNote" class="input-field" placeholder="หมายเหตุเพิ่มเติมถึงร้าน (ถ้ามี)" />
+            <button id="goToSummaryBtn" class="btn-primary" type="button">สรุปสินค้าและเลือกขนส่ง</button>
+          </aside>
+        </div>
+      </main>
+    </section>
+
+    <!-- หน้าสรุปสินค้าและขนส่ง -->
+    <section id="summaryPage" class="hidden page-container page-padding-top">
+      <div class="summary-card">
+        <h2 class="qr-title">Order & Shipping Summary</h2>
+        <div class="qr-header">ตรวจสอบรายการสินค้าและเลือกช่องทางจัดส่ง</div>
+
+        <div class="summary-section">
+          <h3>1. รายการสินค้าที่เลือก</h3>
+          <div id="summaryItemsList" style="color:var(--muted);font-size:14px;">ยังไม่มีสินค้าในตะกร้า</div>
+        </div>
+
+        <div class="summary-section">
+          <h3>2. เลือกวิธีจัดส่ง</h3>
+          <div class="shipping-options">
+            <label class="shipping-option">
+              <div class="shipping-info">
+                <input type="radio" name="shippingMethod" value="50" data-name="Flash / Kerry Express (1-3 วัน)" checked />
+                <span>Flash / Kerry Express (1-3 วัน)</span>
+              </div>
+              <span class="shipping-price">฿50</span>
+            </label>
+
+            <label class="shipping-option">
+              <div class="shipping-info">
+                <input type="radio" name="shippingMethod" value="70" data-name="ไปรษณีย์ไทย EMS (1-2 วัน)" />
+                <span>ไปรษณีย์ไทย EMS (1-2 วัน)</span>
+              </div>
+              <span class="shipping-price">฿70</span>
+            </label>
+
+            <label class="shipping-option">
+              <div class="shipping-info">
+                <input type="radio" name="shippingMethod" value="150" data-name="ส่งด่วน Lalamove (กทม./ปริมณฑล)" />
+                <span>ส่งด่วน Lalamove (กทม./ปริมณฑล)</span>
+              </div>
+              <span class="shipping-price">฿150</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="summary-section">
+          <h3>3. ข้อมูลผู้รับและที่อยู่จัดส่ง</h3>
+          <input type="text" id="shipName" class="input-field" placeholder="ชื่อ-นามสกุล ผู้รับ" />
+          <input type="tel" id="shipPhone" class="input-field" placeholder="เบอร์โทรศัพท์ติดต่อ" />
+          <input type="text" id="shipAddress" class="input-field" placeholder="ที่อยู่จัดส่ง (บ้านเลขที่, ซอย, แขวง/ตำบล, เขต/อำเภอ, จังหวัด, รหัสไปรษณีย์)" />
+        </div>
+
+        <div class="grand-total-box">
+          <div class="grand-total-row">
+            <span>ยอดรวมสินค้า</span>
+            <span id="summarySubTotal">฿0</span>
+          </div>
+          <div class="grand-total-row">
+            <span>ค่าจัดส่ง (<span id="summaryShippingName">Flash / Kerry Express</span>)</span>
+            <span id="summaryShippingFee">฿50</span>
+          </div>
+          <div class="grand-total-row final">
+            <span>ยอดชำระสุทธิ</span>
+            <span id="summaryGrandTotal">฿0</span>
+          </div>
+        </div>
+
+        <button id="proceedToQrBtn" class="btn-primary" type="button">ยืนยันข้อมูลและไปหน้าคิวอาร์โค้ดชำระเงิน</button>
+        <button type="button" class="btn-outline" style="width:100%;margin-top:10px;" onclick="switchPage('shopPage')">
+          กลับไปเลือกสินค้าเพิ่ม
+        </button>
+      </div>
+    </section>
+
+    <!-- หน้าคิวอาร์โค้ด -->
+    <section id="qrPage" class="hidden page-container page-padding-top">
+      <div class="qr-card">
+        <h2 class="qr-title">Payment & QR Code</h2>
+        <div class="qr-header">สแกนเพื่อชำระเงิน • @maison.ig</div>
+        <img id="qrImage" class="qr-image" src="" alt="QR Code ชำระเงิน" />
+        <div id="qrAmountText" class="qr-amount">฿0</div>
+        <div id="qrOrderSummary" class="qr-summary" style="white-space:pre-line;text-align:left;">ยังไม่มีรายการสั่งซื้อ</div>
+
+        <input type="file" id="slipInput" class="input-field" accept="image/*" />
+        <button id="confirmPayBtn" class="btn-primary" type="button">ยืนยันการโอนเงิน</button>
+        <div id="payStatus" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- หน้าสรุปสินค้าและขนส่ง รายเดือน (เพิ่มใหม่) -->
+    <section id="monthlyPage" class="hidden page-container page-padding-top">
+      <div class="monthly-card">
+        <div class="monthly-header">
+          <div>
+            <h2 class="qr-title" style="text-align:left;">Monthly Report</h2>
+            <p class="monthly-sub">สรุปยอดสินค้าและค่าขนส่งแยกตามเดือน</p>
+          </div>
+          <div class="monthly-controls">
+            <select id="monthFilter" class="input-field" style="margin-bottom:0;min-width:190px;">
+              <option value="ALL">ทุกเดือน (ทั้งหมด)</option>
+            </select>
+            <button id="clearOrdersBtn" type="button" class="btn-outline" style="width:auto;white-space:nowrap;">
+              ล้างข้อมูลจำลอง
+            </button>
+          </div>
+        </div>
+
+        <!-- การ์ด KPI สรุป 4 ช่อง -->
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">ยอดขายสินค้า</span>
+            <strong id="kpiProductTotal" class="kpi-value">฿0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">ค่าขนส่งรวม</span>
+            <strong id="kpiShippingTotal" class="kpi-value">฿0</strong>
+          </div>
+          <div class="kpi-box highlight">
+            <span class="kpi-label">ยอดสุทธิรวมทั้งหมด</span>
+            <strong id="kpiGrandTotal" class="kpi-value">฿0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">จำนวนออเดอร์</span>
+            <strong id="kpiOrderCount" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <!-- ตารางแสดงรายการออเดอร์ประจำเดือน -->
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>วันที่ / ออเดอร์</th>
+                <th>ลูกค้า</th>
+                <th>รายการสินค้า</th>
+                <th>ขนส่ง</th>
+                <th class="text-right">ค่าสินค้า</th>
+                <th class="text-right">ค่าส่ง</th>
+                <th class="text-right">รวมสุทธิ</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าคุยกับร้านค้า -->
+    <section id="chatPage" class="hidden page-container page-padding-top">
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="shop-avatar">M</div>
+          <div>
+            <div style="font-family:var(--font-serif);font-size:19px;font-weight:500;">@maison.ig Concierge</div>
+            <div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--success);">● Online • พร้อมให้บริการ</div>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+          <div class="msg-bubble msg-shop">
+            สวัสดีครับ ยินดีต้อนรับสู่ @maison.ig สอบถามรายละเอียดสินค้า การชำระเงินผ่านคิวอาร์โค้ด หรือรอบจัดส่งได้เลยครับ
+          </div>
+        </div>
+
+        <div class="chat-quick">
+          <button type="button" class="quick-btn" onclick="sendQuickMessage('ส่งของวันไหนครับ?')">ส่งของวันไหนครับ?</button>
+          <button type="button" class="quick-btn" onclick="sendQuickMessage('ตรวจสอบยอดคิวอาร์โค้ดให้หน่อยครับ')">ตรวจสอบยอดโอน</button>
+          <button type="button" class="quick-btn" onclick="sendQuickMessage('ขอดูรายการในตะกร้าครับ')">ดูรายการในตะกร้า</button>
+        </div>
+
+        <form id="chatForm" class="chat-input-bar">
+          <input type="text" id="chatInput" placeholder="พิมพ์ข้อความคุยกับร้านค้า..." autocomplete="off" />
+          <button type="submit">ส่ง</button>
+        </form>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: "Silk Scarf Collection", price: 1290, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop" },
+      { id: 2, name: "Leather Tote Bag", price: 2590, image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&auto=format&fit=crop" },
+      { id: 3, name: "Artisan Tea Cup Set", price: 890, image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop" },
+      { id: 4, name: "Classic Minimal Watch", price: 1950, image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&auto=format&fit=crop" }
+    ];
+
+    const STORAGE_KEY = "maison_ig_orders_v1";
+    const DEFAULT_ORDERS = [
+      {
+        id: "ORD-261101",
+        date: "2026-11-18",
+        month: "2026-11",
+        user: "nicha.style",
+        items: "Silk Scarf Collection x1",
+        shippingName: "Flash / Kerry Express",
+        productTotal: 1290,
+        shippingFee: 50,
+        grandTotal: 1340
+      },
+      {
+        id: "ORD-261201",
+        date: "2026-12-05",
+        month: "2026-12",
+        user: "kittipong.b",
+        items: "Leather Tote Bag x1, Artisan Tea Cup Set x1",
+        shippingName: "ไปรษณีย์ไทย EMS",
+        productTotal: 3480,
+        shippingFee: 70,
+        grandTotal: 3550
+      },
+      {
+        id: "ORD-261202",
+        date: "2026-12-19",
+        month: "2026-12",
+        user: "pimchanok.m",
+        items: "Classic Minimal Watch x1",
+        shippingName: "ส่งด่วน Lalamove",
+        productTotal: 1950,
+        shippingFee: 150,
+        grandTotal: 2100
+      }
+    ];
+
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [...DEFAULT_ORDERS];
+      } catch {
+        return [...DEFAULT_ORDERS];
+      }
+    }
+
+    function saveOrders(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let orders = loadOrders();
+    let cart = {};
+    let currentUser = "";
+    let currentActivePage = "shopPage";
+
+    const siteHeader = document.getElementById("siteHeader");
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginError = document.getElementById("loginError");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const backToShopBtn = document.getElementById("backToShopBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const bagCountEl = document.getElementById("bagCount");
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const pages = {
+      shopPage: document.getElementById("shopPage"),
+      summaryPage: document.getElementById("summaryPage"),
+      qrPage: document.getElementById("qrPage"),
+      monthlyPage: document.getElementById("monthlyPage"),
+      chatPage: document.getElementById("chatPage")
+    };
+
+    const productsGrid = document.getElementById("productsGrid");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const customerNoteEl = document.getElementById("customerNote");
+    const goToSummaryBtn = document.getElementById("goToSummaryBtn");
+
+    const summaryItemsList = document.getElementById("summaryItemsList");
+    const summarySubTotal = document.getElementById("summarySubTotal");
+    const summaryShippingName = document.getElementById("summaryShippingName");
+    const summaryShippingFee = document.getElementById("summaryShippingFee");
+    const summaryGrandTotal = document.getElementById("summaryGrandTotal");
+    const shipNameEl = document.getElementById("shipName");
+    const shipPhoneEl = document.getElementById("shipPhone");
+    const shipAddressEl = document.getElementById("shipAddress");
+    const proceedToQrBtn = document.getElementById("proceedToQrBtn");
+    const shippingRadios = document.querySelectorAll('input[name="shippingMethod"]');
+
+    const qrImage = document.getElementById("qrImage");
+    const qrAmountText = document.getElementById("qrAmountText");
+    const qrOrderSummary = document.getElementById("qrOrderSummary");
+    const confirmPayBtn = document.getElementById("confirmPayBtn");
+    const payStatus = document.getElementById("payStatus");
+
+    const monthFilter = document.getElementById("monthFilter");
+    const clearOrdersBtn = document.getElementById("clearOrdersBtn");
+    const kpiProductTotal = document.getElementById("kpiProductTotal");
+    const kpiShippingTotal = document.getElementById("kpiShippingTotal");
+    const kpiGrandTotal = document.getElementById("kpiGrandTotal");
+    const kpiOrderCount = document.getElementById("kpiOrderCount");
+    const monthlyTableBody = document.getElementById("monthlyTableBody");
+
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
+    function updateHeaderStyle() {
+      if (currentActivePage === "shopPage" && window.scrollY < 80) {
+        siteHeader.classList.add("transparent");
+      } else {
+        siteHeader.classList.remove("transparent");
+      }
+    }
+
+    window.addEventListener("scroll", updateHeaderStyle);
+
+    renderProducts();
+    renderCart();
+    updateSummaryPage();
+    updateQrPage();
+    populateMonthFilter();
+    renderMonthlyReport();
+    updateHeaderStyle();
+
+    openLoginBtn.addEventListener("click", () => {
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+
+    backToShopBtn.addEventListener("click", () => {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value;
+      if (!user || pass.length < 4) {
+        loginError.textContent = "กรุณากรอกชื่อผู้ใช้และรหัสผ่านอย่างน้อย 4 ตัวอักษร";
+        return;
+      }
+      loginError.textContent = "";
+      currentUser = user.replace(/^@/, "");
+      currentUserLabel.textContent = `@${currentUser}`;
+      currentUserLabel.classList.remove("hidden");
+      openLoginBtn.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      updateQrPage();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      currentUser = "";
+      currentUserLabel.textContent = "";
+      currentUserLabel.classList.add("hidden");
+      passwordInput.value = "";
+      logoutBtn.classList.add("hidden");
+      openLoginBtn.classList.remove("hidden");
+      payStatus.classList.add("hidden");
+      switchPage("shopPage");
+    });
+
+    window.switchPage = function(pageId) {
+      currentActivePage = pageId;
+      Object.values(pages).forEach((el) => el.classList.add("hidden"));
+      pages[pageId].classList.remove("hidden");
+      navBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.page === pageId));
+      if (pageId === "summaryPage") updateSummaryPage();
+      if (pageId === "qrPage") updateQrPage();
+      if (pageId === "monthlyPage") {
+        populateMonthFilter();
+        renderMonthlyReport();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      updateHeaderStyle();
+    };
+
+    navBtns.forEach((btn) => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
+    shippingRadios.forEach((radio) => radio.addEventListener("change", () => { updateSummaryPage(); updateQrPage(); }));
+    monthFilter.addEventListener("change", renderMonthlyReport);
+
+    clearOrdersBtn.addEventListener("click", () => {
+      if (!confirm("ต้องการล้างรายการสรุปรายเดือนทั้งหมดใช่หรือไม่?")) return;
+      orders = [];
+      saveOrders(orders);
+      populateMonthFilter();
+      renderMonthlyReport();
+    });
+
+    function getSelectedShipping() {
+      const checked = document.querySelector('input[name="shippingMethod"]:checked');
+      return checked ? { name: checked.dataset.name, fee: Number(checked.value) } : { name: "Flash / Kerry Express", fee: 0 };
+    }
+
+    function renderProducts() {
+      productsGrid.innerHTML = PRODUCTS.map((item) => `
+        <div class="product-card">
+          <div class="product-img-wrap">
+            <img src="${item.image}" alt="${item.name}" />
+          </div>
+          <div class="product-body">
+            <div>
+              <p class="product-title">${item.name}</p>
+              <div class="product-price">฿${item.price.toLocaleString()}</div>
+            </div>
+            <button class="btn-add" onclick="addToCart(${item.id})">เพิ่มลงตะกร้า</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.addToCart = function(productId) {
+      cart[productId] = (cart[productId] || 0) + 1;
+      renderCart();
+      updateSummaryPage();
+    };
+
+    window.updateQty = function(productId, delta) {
+      const nextQty = (cart[productId] || 0) + delta;
+      if (nextQty <= 0) delete cart[productId];
+      else cart[productId] = nextQty;
+      renderCart();
+      updateSummaryPage();
+    };
+
+    function getCartSummary() {
+      const ids = Object.keys(cart);
+      let total = 0, count = 0;
+      const shortNames = [];
+      const lines = ids.map((id) => {
+        const product = PRODUCTS.find((p) => p.id === Number(id));
+        const qty = cart[id];
+        const sum = product.price * qty;
+        total += sum; count += qty;
+        shortNames.push(`${product.name} x${qty}`);
+        return `- ${product.name} x${qty} (฿${sum.toLocaleString()})`;
+      });
+      return { ids, total, count, lines, shortNames };
+    }
+
+    function renderCart() {
+      const { ids, total, count } = getCartSummary();
+      bagCountEl.textContent = count;
+      if (ids.length === 0) {
+        cartItemsEl.innerHTML = "ยังไม่มีสินค้าในตะกร้า";
+        cartTotalEl.textContent = "฿0";
+        return;
+      }
+      cartItemsEl.innerHTML = ids.map((id) => {
+        const product = PRODUCTS.find((p) => p.id === Number(id));
+        const qty = cart[id];
+        const sum = product.price * qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${product.name}</strong>
+              <div style="color:var(--muted);font-size:12px;">฿${product.price.toLocaleString()} × ${qty} = ฿${sum.toLocaleString()}</div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" onclick="updateQty(${product.id}, -1)">-</button>
+              <span>${qty}</span>
+              <button type="button" onclick="updateQty(${product.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      cartTotalEl.textContent = `฿${total.toLocaleString()}`;
+    }
+
+    function updateSummaryPage() {
+      const { ids, total } = getCartSummary();
+      const shipping = getSelectedShipping();
+      const shippingFee = ids.length > 0 ? shipping.fee : 0;
+      const grandTotal = total + shippingFee;
+      summaryItemsList.innerHTML = ids.length === 0
+        ? "ยังไม่มีสินค้าในตะกร้า กรุณากลับไปเลือกสินค้าที่หน้า 'เมนูของ'"
+        : ids.map((id) => {
+            const p = PRODUCTS.find((item) => item.id === Number(id));
+            return `<div class="summary-item-row"><span>${p.name} × ${cart[id]}</span><span>฿${(p.price * cart[id]).toLocaleString()}</span></div>`;
+          }).join("");
+      summarySubTotal.textContent = `฿${total.toLocaleString()}`;
+      summaryShippingName.textContent = shipping.name;
+      summaryShippingFee.textContent = `฿${shippingFee.toLocaleString()}`;
+      summaryGrandTotal.textContent = `฿${grandTotal.toLocaleString()}`;
+    }
+
+    goToSummaryBtn.addEventListener("click", () => {
+      if (getCartSummary().ids.length === 0) return alert("กรุณาเลือกสินค้าลงตะกร้าก่อนครับ");
+      switchPage("summaryPage");
+    });
+
+    proceedToQrBtn.addEventListener("click", () => {
+      if (getCartSummary().ids.length === 0) return alert("กรุณาเลือกสินค้าลงตะกร้าก่อนไปหน้าชำระเงินครับ");
+      if (!currentUser) {
+        alert("กรุณาเข้าสู่ระบบก่อนไปหน้าชำระเงินครับ");
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        return;
+      }
+      if (!shipNameEl.value.trim() || !shipPhoneEl.value.trim() || !shipAddressEl.value.trim()) {
+        return alert("กรุณากรอกชื่อ เบอร์โทร และที่อยู่จัดส่งให้ครบถ้วนครับ");
+      }
+      switchPage("qrPage");
+    });
+
+    function updateQrPage() {
+      const { ids, total, lines } = getCartSummary();
+      const shipping = getSelectedShipping();
+      const shippingFee = ids.length > 0 ? shipping.fee : 0;
+      const grandTotal = total + shippingFee;
+      const note = customerNoteEl.value.trim() || "-";
+      const userLabel = currentUser ? `@${currentUser}` : "ยังไม่ได้เข้าสู่ระบบ";
+      const receiverInfo = shipNameEl.value.trim()
+        ? `${shipNameEl.value.trim()} (${shipPhoneEl.value.trim()})\nที่อยู่: ${shipAddressEl.value.trim()}`
+        : "ยังไม่ได้กรอกข้อมูลผู้รับ";
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`MAISONIG|USER:${currentUser || "guest"}|AMOUNT:${grandTotal}`)}`;
+      qrAmountText.textContent = `฿${grandTotal.toLocaleString()}`;
+      qrOrderSummary.textContent = ids.length === 0
+        ? "ยังไม่มีรายการสินค้าในตะกร้า\nกลับไปเลือกสินค้าที่หน้า 'เมนูของ' ก่อนครับ"
+        : `ผู้สั่ง: ${userLabel}\n${lines.join("\n")}\nค่าขนส่ง (${shipping.name}): ฿${shippingFee.toLocaleString()}\nผู้รับ: ${receiverInfo}\nหมายเหตุ: ${note}`;
+    }
+
+    confirmPayBtn.addEventListener("click", () => {
+      const { ids, total, shortNames } = getCartSummary();
+      if (ids.length === 0 || total === 0) return alert("ยังไม่มีรายการสินค้าที่ต้องชำระครับ");
+      if (!currentUser) {
+        alert("กรุณาเข้าสู่ระบบก่อนยืนยันการโอนเงินครับ");
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        return;
+      }
+
+      const shipping = getSelectedShipping();
+      const grandTotal = total + shipping.fee;
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+
+      // บันทึกออเดอร์เข้าหน้าสรุปรายเดือน
+      orders.unshift({
+        id: `ORD-${String(Date.now()).slice(-6)}`,
+        date: `${yyyy}-${mm}-${dd}`,
+        month: `${yyyy}-${mm}`,
+        user: currentUser,
+        items: shortNames.join(", "),
+        shippingName: shipping.name.replace(/\s*\(.*?\)/, ""),
+        productTotal: total,
+        shippingFee: shipping.fee,
+        grandTotal
+      });
+      saveOrders(orders);
+
+      payStatus.className = "status-badge";
+      payStatus.textContent = `แจ้งโอนยอดสุทธิ ฿${grandTotal.toLocaleString()} เรียบร้อยแล้ว และบันทึกลงหน้า "สรุปรายเดือน" แล้วครับ`;
+      payStatus.classList.remove("hidden");
+
+      // ล้างตะกร้าหลังบันทึก
+      cart = {};
+      renderCart();
+      updateSummaryPage();
+      populateMonthFilter();
+      renderMonthlyReport();
+    });
+
+    function formatMonthThai(monthKey) {
+      const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+      const [y, m] = monthKey.split("-");
+      return `${months[Number(m) - 1]} ${y}`;
+    }
+
+    function populateMonthFilter() {
+      const currentVal = monthFilter.value || "ALL";
+      const uniqueMonths = [...new Set(orders.map((o) => o.month))].sort().reverse();
+      monthFilter.innerHTML = `<option value="ALL">ทุกเดือน (ทั้งหมด)</option>` +
+        uniqueMonths.map((m) => `<option value="${m}">${formatMonthThai(m)}</option>`).join("");
+      monthFilter.value = uniqueMonths.includes(currentVal) ? currentVal : "ALL";
+    }
+
+    function renderMonthlyReport() {
+      const selected = monthFilter.value;
+      const filtered = selected === "ALL" ? orders : orders.filter((o) => o.month === selected);
+
+      let sumProduct = 0;
+      let sumShipping = 0;
+      let sumGrand = 0;
+
+      filtered.forEach((o) => {
+        sumProduct += o.productTotal;
+        sumShipping += o.shippingFee;
+        sumGrand += o.grandTotal;
+      });
+
+      kpiProductTotal.textContent = `฿${sumProduct.toLocaleString()}`;
+      kpiShippingTotal.textContent = `฿${sumShipping.toLocaleString()}`;
+      kpiGrandTotal.textContent = `฿${sumGrand.toLocaleString()}`;
+      kpiOrderCount.textContent = filtered.length.toLocaleString();
+
+      if (filtered.length === 0) {
+        monthlyTableBody.innerHTML = `<tr><td colspan="7" class="empty-cell">ยังไม่มีรายการออเดอร์ในเดือนที่เลือก</td></tr>`;
+        return;
+      }
+
+      monthlyTableBody.innerHTML = filtered.map((o) => `
+        <tr>
+          <td>
+            <strong>${o.id}</strong>
+            <div class="sub-text">${o.date}</div>
+          </td>
+          <td>@${o.user}</td>
+          <td>${o.items}</td>
+          <td>${o.shippingName}</td>
+          <td class="text-right">฿${o.productTotal.toLocaleString()}</td>
+          <td class="text-right">฿${o.shippingFee.toLocaleString()}</td>
+          <td class="text-right"><strong>฿${o.grandTotal.toLocaleString()}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function appendMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg-bubble ${sender === "user" ? "msg-user" : "msg-shop"}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function getShopReply(userText) {
+      const msg = userText.toLowerCase();
+      if (msg.includes("ส่งของ") || msg.includes("จัดส่ง")) return "ทางร้านจัดส่งทุกวัน จันทร์-เสาร์ ตัดรอบ 14:00 น. พร้อมกล่องของขวัญครับ";
+      if (msg.includes("คิวอาร์โค้ด") || msg.includes("ยอดโอน") || msg.includes("โอน")) {
+        const { ids, total } = getCartSummary();
+        const grandTotal = ids.length > 0 ? total + getSelectedShipping().fee : 0;
+        return `ยอดชำระสุทธิรวมค่าส่งของคุณ ${currentUser ? "@" + currentUser : ""} คือ ฿${grandTotal.toLocaleString()} สามารถแนบสลิปที่หน้าคิวอาร์โค้ดได้เลยครับ`;
+      }
+      if (msg.includes("ตะกร้า") || msg.includes("รายการ")) {
+        const { ids, total, lines } = getCartSummary();
+        return ids.length === 0 ? "ตอนนี้ยังไม่มีสินค้าในตะกร้าครับ" : `รายการในตะกร้า:\n${lines.join("\n")}\nรวมค่าสินค้า ฿${total.toLocaleString()} (ยังไม่รวมค่าส่ง)`;
+      }
+      return "ได้รับข้อความแล้วครับ แอดมิน @maison.ig กำลังตรวจสอบให้ครับ";
+    }
+
+    window.sendQuickMessage = function(text) {
+      appendMessage(text, "user");
+      setTimeout(() => appendMessage(getShopReply(text), "shop"), 450);
+    };
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      chatInput.value = "";
+      setTimeout(() => appendMessage(getShopReply(text), "shop"), 450);
+    });
+  </script>
+</body>
+</html>
